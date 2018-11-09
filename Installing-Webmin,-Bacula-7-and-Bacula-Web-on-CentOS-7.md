@@ -1,4 +1,4 @@
-Installing Webmin, Bacula 7 and Bacula-Web on CentOS 7
+# Installing Webmin, Bacula 7 and Bacula-Web on CentOS 7
 bacula
 
 Kind of overkill to have Bacula installed at my home but if you’ve read some of the other things I’ve got going on (which I will post when I get a chance), you will see that everything I do is a little overkill.  I’m using it to backup my home automation server, iTunes server and a couple of laptops and desktops I have around the house as well as my LAMP server which is running a couple of websites.
@@ -8,7 +8,7 @@ I started by creating a new Virtual Machine on my ESXi server and installed Cent
 Getting Started
 The first thing to do after the installation is complete is update the CentOS using:
 
-yum update
+`yum update`
 
 update
 This goes through the update which takes a couple of minutes depending on how fast the network is.  You may be prompted to enter a “Y” at various stages of this process.
