@@ -4,6 +4,7 @@ Use a file system–specific command to resize the file system to the larger siz
 If you are unsure of which file system you are using, you can use the file -s command to list the file system data for a device. The following example shows a Linux ext4 file system and an SGI XFS file system.
 
 `[ec2-user ~]$ sudo file -s /dev/xvd*`
+
 `/dev/xvda1: Linux rev 1.0 ext4 filesystem data ...`
 `/dev/xvdf:  SGI XFS filesystem data ...`
 Note
@@ -23,6 +24,7 @@ To check if your volume partition needs resizing
 Use the lsblk command to list the block devices attached to your instance. The example below shows three volumes: /dev/xvda, /dev/xvdb, and /dev/xvdf.
 
 `[ec2-user ~]$ lsblk`
+
 `NAME    MAJ:MIN RM SIZE RO TYPE MOUNTPOINT`
 `xvda    202:0    0  30G  0 disk`
 `└─xvda1 202:1    0  30G  0 part /`
@@ -42,6 +44,7 @@ Log in to your Linux instance using an SSH client. For more information about co
 Use the df -h command to report the existing disk space usage on the file system. In this new example, /dev/xvda1 block device has already been expanded to 35 GiB, but the operating system still sees only an original 8 GiB ext4 file system. Similarly, the /dev/xvdf block device has been expanded to 35 GiB, but the operating system still only sees an original 1 GiB XFS file system.
 
 `[ec2-user ~]$ df -h`
+
 `Filesystem            Size  Used Avail Use% Mounted on`
 `/dev/xvda1            8.0G  943M  6.9G  12% /`
 `tmpfs                 1.9G     0  1.9G   0% /dev/shm`
@@ -49,10 +52,12 @@ Use the df -h command to report the existing disk space usage on the file system
 Expand the modified partition using growpart (note that you need to add a space between the device name and the partition number):
 
 `$sudo growpart /dev/xvdf 1`
+
 CHANGED: disk=/dev/xvdf partition=1: start=4096 old: size=16773086,end=16777182 new: size=73396190,end=73400286
 A look at the lsblk output confirms that the partition /dev/xvdf1 now fills the available space on the volume /dev/xvdf:
 
 `[ec2-user ~]$ lsblk`
+
 `NAME    MAJ:MIN RM SIZE RO TYPE MOUNTPOINT`
 `...`
 `xvdf    202:80   0  35G  0 disk`
@@ -65,6 +70,7 @@ Use a file system-specific command to resize each file system to the new volume 
 For a Linux ext2, ext3, or ext4 file system, use the following command, substituting the device name to extend:
 
 `[ec2-user ~]$ sudo resize2fs /dev/xvdf1`
+
 resize2fs 1.42.3 (14-May-2012)
 old_desc_blocks = 1, new_desc_blocks = 3
 The filesystem on /dev/xvdf1 is now 9174523 blocks long.
