@@ -1,14 +1,12 @@
 #!/bin/sh
-########-Manickam-05052015-###########################################
-##################-Simple-Backup-Script-##############################
-######################################################################
+########-Created-by-Manickam-05052015-###########################################
 THESITE=Server4
 #THEDB="XXXXDB"
 #THEDBUSER="root"
 #THEDBPW="XXXXXX"
 THEDATE=`date +%d%m%y%H%M`
 
-# export database```
+# export database
 #mysqldump -u $THEDBUSER -p${THEDBPW} $THEDB | gzip > /opt/backups/dbbackup_${THEDB}_${THEDATE}.bak.gz
 
 # export files
@@ -22,4 +20,4 @@ find /opt/backups/efsjar* -mtime +5 -exec rm {} \;
 # sync to amazon
 #/usr/local/bin/aws s3 sync /opt/backups s3://BUCKET-NAME --delete
 /usr/local/bin/aws s3 sync /opt/backups s3://BUCKET_NAME/Server4 --delete
-########################################################################################################
+###############################################################################################
