@@ -1,0 +1,150 @@
+Start by creating a directory /usr/java.
+[root@Server1 ~]# mkdir /usr/java
+  Download jdk-7u5-linux-x64.tar.gz (or latest) and save to /usr/java directory you created      above.
+1.	[root@Server1 java]# ls
+2.	jdk-7u5-linux-x64.tar.gz
+Extract it:
+1.	[root@Server1 java]# tar -zxf  jdk-7u5-linux-x64.tar.gz
+This will create the directory, /usr/java/jdk1.7.0_05, this will be our JAVA_HOME.
+1.	[root@Server1 java]# ls
+2.	jdk1.7.0_05  jdk-7u5-linux-x64.tar.gz
+3.	[root@Server1 java]# cd jdk1.7.0_05
+4.	[root@Server1 jdk1.7.0_05]# pwd
+5.	/usr/java/jdk1.7.0_05
+Note: If you decided to use JDK 6 rather than 7 as we did above, simply save the JDK 6 bin file to /opt (or another location), then navigate to /usr/java and issue: ‘sh /opt/jdk-6u33-linux-x64.bin’ as shown below (substitute whichever version you downloaded). This will create a JAVA Home of /usr/java/jdk1.6.0.33
+1.	[root@Server1 ~]#cd /usr/java
+2.	[root@Server1 java]# sh /opt/jdk-6u33-linux-x64.bin
+Step 2: Download and Install JBoss 7.1.1 Application Server
+Change to the /usr/share directory:
+1.	[root@Server1 jdk1.7.0_05]# cd /usr/share
+Download jboss-as-7.1.1.Final.zipat http://www.jboss.org/jbossas/downloads and save it to /usr/share. Or, use wget:
+1.	[root@Server1 share]# wget http://download.jboss.org/jbossas/7.1/jboss-as-7.1.1.Final/jboss-as-7.1.1.Final.zip
+Unzip the file:
+1.	[root@Server1 share]# unzip -q jboss-as-7.1.1.Final.zip
+Rename jboss-as-7.1.1.Final to jboss-as. This isn’t strictly necessary, but it will save you the bother of changing the start up script later.
+1.	[root@Server1 share]# mv jboss-as-7.1.1.Final jboss-as
+Our JBOSS_HOME is ‘/usr/share/jboss-as’.
+1.	[root@Server1 share]# cd jboss-as
+2.	[root@Server1 jboss-as]# pwd
+3.	/usr/share/jboss-as
+Step 3: Create the user jboss, who will own and run JBoss
+Since we will want to run JBoss as a non-root user with minimal privileges, we’ll create a user, jboss, who will own the JBoss files and JBoss will run under his account.
+To do this, do the following.
+Create a new group, jboss, and then create the user jboss and add the user to the jboss group.
+1.	[root@Server1 share]# groupadd jboss
+2.	[root@Server1 share]# useradd -s /bin/bash -g jboss jboss
+Change ownership of the JBoss home directory, /usr/share/jboss-as so all files are owned by the user jboss we created.
+1.	[root@Server1 share]# chown -Rf jboss.jboss /usr/share/jboss-as/
+Step 4: Put Java into the path of jboss and root
+Now, we need to put Java into the path of the users jboss and root (as well as any other users you like)
+The JAVA_HOME is where we installed the JDK above: /usr/java/jdk1.7.0_05
+Add the following to the .bash_profile of the user jboss and the user root:
+1.	JAVA_HOME=/usr/java/jdk1.7.0_05
+2.	export JAVA_HOME
+3.	PATH=$JAVA_HOME/bin:$PATH
+4.	export PATH
+As root, issue ‘. ~/.bash_profile’ as below to put JAVA into the path of root immediately.
+1.	[root@Server1 ~]# . ~/.bash_profile
+Check that JAVA is now in the path of root by issuing ‘java -version’ as below.
+1.	[root@Server1 ~]# java -version
+2.	java version “1.7.0_05”
+3.	Java(TM) SE Runtime Environment (build 1.7.0_05-b06)
+4.	Java HotSpot(TM) 64-Bit Server VM (build 23.1-b03, mixed mode)
+5.	[root@Server1 ~]#
+We need to have JAVA in the path of user root for when we add a Management User for JBoss console in Step 8 below.
+Finally, switch to the user jboss and issue ‘java -version’ to verify that Java is now in the path of user jboss.
+1.	[root@Server1 ~]# su – jboss
+2.	[jboss@Server1 ~]$ java -version
+3.	java version “1.7.0_05”
+4.	Java(TM) SE Runtime Environment (build 1.7.0_05-b06)
+5.	Java HotSpot(TM) 64-Bit Server VM (build 23.1-b03, mixed mode)
+6.	[jboss@Server1 ~]$
+Step 5: Create a start/stop/restart script for JBoss.
+To create our JBoss script, we will copy the jboss-as-standalone.sh script located under /usr/share/jboss-as/bin/init.d
+As root, copy jboss-as-standalone.sh to /etc/init.d and rename it jboss
+.
+1.	[root@Server1 ~]# cd /usr/share/jboss-as/bin/init.d
+2.	[root@Server1 bin]# cp jboss-as-standalone.sh /etc/init.d/jboss
+The only change I needed to make two changes to the script
+The first was to change line #5 below from it’s original ‘# chkconfig: – 80 20’ to ‘# chkconfig: 234 80 20’ The second was to set the JBOSS_USER.
+To set the JBOSS_USER, add the following lines to script:
+JBOSS_USER=jboss
+export JBOSS_USER
+You can add the lines just under ‘export JAVA_HOME’ on line 18 or so below. So the beginning of your script will look like this:
+1.	#!/bin/sh
+2.	#
+3.	# JBoss standalone control script
+4.	#
+5.	# chkconfig: 234 80 20
+6.	# description: JBoss AS Standalone
+7.	# processname: standalone
+8.	# pidfile: /var/run/jboss-as/jboss-as-standalone.pid
+9.	# config: /etc/jboss-as/jboss-as.conf
+10.	
+11.	# Source function library.
+12.	. /etc/init.d/functions
+13.	
+14.	# Load Java configuration.
+15.	[ -r /etc/java/java.conf ] && . /etc/java/java.conf
+16.	export JAVA_HOME
+17.	
+18.	JBOSS_USER=jboss
+19.	export JBOSS_USER
+20.	
+21.	# Load JBoss AS init.d configuration.
+22.	if [ -z “$JBOSS_CONF” ]; then
+23.	  JBOSS_CONF=“/etc/jboss-as/jboss-as.conf”
+24.	fi
+25.	
+26.	[ -r “$JBOSS_CONF” ] && . “${JBOSS_CONF}”
+27.	
+28.	# Set defaults.
+29.	
+30.	if [ -z “$JBOSS_HOME” ]; then
+31.	  JBOSS_HOME=/usr/share/jboss-as
+32.	fi
+33.	export JBOSS_HOME
+Step 6: Run JBoss as a Service.
+To run JBoss as a service and enable start up at boot, make the script we created above executable and add it to our chkconfig so it starts at boot.
+1.	[root@Server1 init.d]# chmod 755 jboss
+2.	[root@Server1 init.d]# chkconfig –add jboss
+3.	[root@Server1 init.d]# chkconfig –level 234 jboss on
+We should now be able to Start, Stop, and Restart JBoss as a service.
+Start JBoss (JBoss can take some time to start, but it is faster than JBoss 6).:
+1.	[root@Server1 init.d]# service jboss start
+2.	Starting jboss-as:                                         [  OK  ]
+3.	[root@Server1 init.d]#
+Stop JBoss:
+1.	[root@Server1 init.d]# service jboss stop
+2.	Stopping jboss-as: *** JBossAS process (25794) received TERM signal ***
+3.	                                                           [  OK  ]
+Step 7: Change bind address to make JBoss accessible.
+By default, JBoss 7.1.1 is bound to the loopback IP of 127.0.0.1, so if we want to make it available on the web, we need to change this.
+Locate standalone.xml under /usr/share/jboss-as/standalone/configuration/.
+Open standalone.xml in vi or a text editor and look for the public interfaces node as shown below.
+<interface name=”public”>
+<inet-address value=”${jboss.bind.address:127.0.0.1}”/>
+</interface>
+To make JBoss publicly accessible, change 127.0.0.1 to either 0.0.0.0 to allow access on all interfaces or to your public IP.
+So, for example, if your public IP is 173.194.35.177, you would change it as so:
+1.	<interfaces>
+2.	        <interface name=“management”>
+3.	            <inet-address value=“${jboss.bind.address.management:127.0.0.1}”/>
+4.	        </interface>
+5.	        <interface name=“public”>
+6.	            <inet-address value=“${jboss.bind.address:173.194.35.177}”/>
+7.	        </interface>
+8.	        <!– TODO – only show this if the jacorb subsystem is added  –>
+9.	        <interface name=“unsecure”>
+10.	            <!–
+11.	              ~  Used for IIOP sockets in the standard configuration.
+12.	              ~                  To secure JacORB you need to setup SSL
+13.	              –>
+14.	            <inet-address value=“${jboss.bind.address.unsecure:127.0.0.1}”/>
+15.	        </interface>
+16.	    </interfaces>
+Again, if you wish to have JBoss publicly accessible on all interfaces, use 0.0.0.0 in place of your IP above.
+Save your changes, start up JBoss, and check it is publicly accessible via http://yourIP:8080
+1.	[root@Server1 init.d]# service jboss start
+2.	Starting jboss-as:                                         [  OK  ]
+
