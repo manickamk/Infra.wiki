@@ -1,5 +1,6 @@
 Start by creating a directory /usr/java.
 [root@Server1 ~]# mkdir /usr/java
+
   Download jdk-7u5-linux-x64.tar.gz (or latest) and save to /usr/java directory you created      above.
 1.	[root@Server1 java]# ls
 2.	jdk-7u5-linux-x64.tar.gz
