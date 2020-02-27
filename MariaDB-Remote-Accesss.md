@@ -1,4 +1,8 @@
-Remote Access
+View Access node.
+
+`SELECT User, Host FROM mysql.user WHERE Host <> 'localhost';`
+
+Access
 
 `GRANT ALL PRIVILEGES ON *.* TO 'root'@'10.9.8.%' IDENTIFIED BY 'XXXX' WITH GRANT OPTION;`
 
