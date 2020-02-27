@@ -1,2 +1,8 @@
 Remote Access
+
 `GRANT ALL PRIVILEGES ON *.* TO 'root'@'10.9.8.%' IDENTIFIED BY 'XXXX' WITH GRANT OPTION;`
+
+Firewall 
+
+`firewall-cmd --add-port=3306/tcp `
+`firewall-cmd --permanent --add-port=3306/tcp`
