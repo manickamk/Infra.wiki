@@ -10,3 +10,7 @@ Firewall
 
 `firewall-cmd --add-port=3306/tcp `
 `firewall-cmd --permanent --add-port=3306/tcp`
+
+Password Changes 
+
+`SET PASSWORD FOR 'username'@'localhost' = PASSWORD('NEW PASSWD');`
