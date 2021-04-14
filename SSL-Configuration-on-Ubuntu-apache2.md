@@ -16,11 +16,11 @@ For internal applications, using a self-signed certificate might be valid, espec
 Step 1: Generating the certificate
 First, let's create a place to store the file.
 
-mkdir ~/certificates
-cd ~/certificates
+`mkdir ~/certificates`
+`cd ~/certificates`
 Generate CSR and private key.
 
-openssl req -x509 -newkey rsa:4096 -keyout apache.key -out apache.crt -days 365 -nodes
+`openssl req -x509 -newkey rsa:4096 -keyout apache.key -out apache.crt -days 365 -nodes`
 It will ask for information for the certificate request. Complete with the appropriate information.
 
 Country Name (2 letter code) [AU]: US
@@ -34,8 +34,8 @@ Common Name (e.g. server FQDN or YOUR name) []: 203.0.113.122
 Email Address []:webmaster@example.com
 Now, move the certificate to Apache configuration folder.
 
-mkdir /etc/apache2/ssl
-mv ~/certificates/* /etc/apache2/ssl/.
+`mkdir /etc/apache2/ssl`
+`mv ~/certificates/* /etc/apache2/ssl/.`
 The certificate is ready! Next, we will prepare Apache to work with the certificate.
 
 Step 2: Firewall configuration
@@ -43,10 +43,10 @@ We have to make sure TCP port 443 is open. This port is used in SSL connections 
 
 Make sure UFW is enabled.
 
-sudo ufw enable
+`sudo ufw enable`
 Now allow the predefined Apache settings for the firewall.
 
-sudo ufw allow 'Apache Full'
+`sudo ufw allow 'Apache Full'`
 By typing "sudo ufw status", you can see a list of the current rules. Your configuration should resemble this:
 
 To                         Action      From
@@ -61,7 +61,7 @@ sudo ufw allow 'OpenSSH'
 Step 3: Apache virtual host configuration
 Navigate to the default Apache site config directory.
 
-sudo nano /etc/apache2/sites-available/default-ssl.conf
+`sudo nano /etc/apache2/sites-available/default-ssl.conf`
 This file tells the server where to look for the SSL certificate. With the comments removed, it should look like the following config.
 
 <IfModule mod_ssl.c>
@@ -75,8 +75,8 @@ This file tells the server where to look for the SSL certificate. With the comme
 
    SSLEngine on
 
-   SSLCertificateFile    /etc/ssl/certs/ssl-cert-snakeoil.pem
-   SSLCertificateKeyFile /etc/ssl/private/ssl-cert-snakeoil.key
+`   SSLCertificateFile    /etc/ssl/certs/ssl-cert-snakeoil.pem`
+   `SSLCertificateKeyFile /etc/ssl/private/ssl-cert-snakeoil.key`
 
    <FilesMatch "\.(cgi|shtml|phtml|php)$">
     SSLOptions +StdEnvVars
@@ -95,8 +95,8 @@ Add this right below the ServerAdmin line:
 ServerName ADD_YOUR_IP_OR_DOMAIN_NAME_HERE
 Now, edit these lines with our certificate location:
 
-SSLCertificateFile    /etc/apache2/ssl/apache.crt
-SSLCertificateKeyFile /etc/apache2/ssl/apache.key
+`SSLCertificateFile    /etc/apache2/ssl/apache.crt`
+`SSLCertificateKeyFile /etc/apache2/ssl/apache.key`
 Our final file should resemble this:
 
 <IfModule mod_ssl.c>
@@ -128,10 +128,10 @@ Save and close the file.
 Step 4: Enabling Apache SSL module
 Enable the SSL module by typing:
 
-sudo a2enmod ssl
+`sudo a2enmod ssl`
 Now enable the site we have just edited:
 
-sudo a2ensite default-ssl.conf
+`sudo a2ensite default-ssl.conf`
 Restart Apache:
 
 sudo service apache2 restart
